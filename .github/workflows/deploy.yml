@@ -15,14 +15,15 @@ jobs:
     runs-on: [self-hosted, deploy]
     steps:
       - name: Traer último main al working copy del server
+        env:
+          GIT_SSH_COMMAND: "ssh -o StrictHostKeyChecking=accept-new"
         run: |
           set -euo pipefail
-          echo "::add-mask::$ACCESS_TOKEN"   # oculta el token en los logs
           cd /opt/n8n/sunat
           git config --global --add safe.directory /opt/n8n/sunat
-          # Working copy limpio => reset --hard es seguro y determinista.
-          git fetch "https://x-access-token:${ACCESS_TOKEN}@github.com/soyHouston256/sunat.git" main
-          git reset --hard FETCH_HEAD
+          # Auth por SSH (llave del host montada ro). Working copy limpio => reset --hard seguro.
+          git fetch origin main
+          git reset --hard origin/main
           git log -1 --oneline
 
       - name: Rebuild + restart
