@@ -1,0 +1,38 @@
+name: Deploy sunat
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}   # lanzar a mano desde la pestaña Actions
+
+# No solapar despliegues del mismo proyecto
+concurrency:
+  group: deploy-sunat
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, deploy]
+    steps:
+      - name: Traer último main al working copy del server
+        run: |
+          set -euo pipefail
+          echo "::add-mask::$ACCESS_TOKEN"   # oculta el token en los logs
+          cd /opt/n8n/sunat
+          git config --global --add safe.directory /opt/n8n/sunat
+          # Working copy limpio => reset --hard es seguro y determinista.
+          git fetch "https://x-access-token:${ACCESS_TOKEN}@github.com/soyHouston256/sunat.git" main
+          git reset --hard FETCH_HEAD
+          git log -1 --oneline
+
+      - name: Rebuild + restart
+        run: |
+          set -euo pipefail
+          cd /opt/n8n/sunat
+          docker compose up -d --build
+
+      - name: Smoke test
+        run: |
+          set -euo pipefail
+          code=$(curl -fsS -o /dev/null -w '%{http_code}' https://sunat.maxflow.ink/)
+          echo "https://sunat.maxflow.ink/ -> HTTP $code"
