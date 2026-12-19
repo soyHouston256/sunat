@@ -38,8 +38,8 @@ jobs:
           # Reintenta: el contenedor recién levantado tarda unos segundos en quedar
           # listo y en que Traefik lo reenrute.
           for i in $(seq 1 15); do
-            code=$(curl -s -o /dev/null -w '%{http_code}' https://sunat.maxflow.ink/ || true)
-            echo "intento $i: https://sunat.maxflow.ink/ -> HTTP $code"
+            code=$(curl -s -o /dev/null -w '%{http_code}' https://sunat.soyhouston.com/ || true)
+            echo "intento $i: https://sunat.soyhouston.com/ -> HTTP $code"
             [ "$code" = "200" ] && exit 0
             sleep 3
           done
